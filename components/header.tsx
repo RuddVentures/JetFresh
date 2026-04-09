@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Container from "@/components/container";
 
 const serviceLinks = [
@@ -22,22 +25,49 @@ const serviceLinks = [
 ];
 
 export default function Header() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        setMobileServicesOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
+
+  const closeMenus = () => {
+    setMobileMenuOpen(false);
+    setMobileServicesOpen(false);
+  };
+
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/95 backdrop-blur-xl">
       <Container>
-        <div className="flex h-20 items-center justify-between gap-6">
+        <div className="flex h-18 min-h-[72px] items-center justify-between gap-4 sm:h-20">
           <a href="/" className="flex min-w-0 items-center gap-3">
             <img
               src="/logo.png"
               alt="JetFresh"
-              className="h-11 w-auto object-contain"
+              className="h-10 w-auto object-contain sm:h-11"
             />
 
-            <div className="hidden sm:block">
-              <p className="text-2xl font-extrabold tracking-tight text-white">
+            <div className="min-w-0">
+              <p className="truncate text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                 Jet<span className="text-lime-300">Fresh</span>
               </p>
-              <p className="text-xs uppercase tracking-[0.25em] text-slate-300">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-slate-300 sm:text-xs sm:tracking-[0.25em]">
                 Bin Cleaning
               </p>
             </div>
@@ -105,15 +135,123 @@ export default function Header() {
             </a>
           </nav>
 
-          <a
-            href="/#contact"
-            className="inline-flex shrink-0 items-center justify-center rounded-full bg-lime-300 px-5 py-3 text-sm font-semibold !text-slate-950 transition hover:bg-lime-200"
-            style={{ color: "#020617" }}
+          <div className="hidden md:block">
+            <a
+              href="/#contact"
+              className="inline-flex shrink-0 items-center justify-center rounded-full bg-lime-300 px-5 py-3 text-sm font-semibold !text-slate-950 transition hover:bg-lime-200"
+              style={{ color: "#020617" }}
+            >
+              Get a Quote
+            </a>
+          </div>
+
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition hover:bg-white/10 md:hidden"
           >
-            Get a Quote
-          </a>
+            <span className="relative block h-4 w-5">
+              <span
+                className={`absolute left-0 top-0 h-0.5 w-5 bg-current transition ${
+                  mobileMenuOpen ? "translate-y-[7px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`absolute left-0 top-[7px] h-0.5 w-5 bg-current transition ${
+                  mobileMenuOpen ? "opacity-0" : ""
+                }`}
+              />
+              <span
+                className={`absolute left-0 top-[14px] h-0.5 w-5 bg-current transition ${
+                  mobileMenuOpen ? "-translate-y-[7px] -rotate-45" : ""
+                }`}
+              />
+            </span>
+          </button>
         </div>
       </Container>
+
+      {mobileMenuOpen && (
+        <div className="border-t border-white/10 bg-slate-950/98 md:hidden">
+          <Container className="py-4">
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => setMobileServicesOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-left text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                <span>Services</span>
+                <span className="text-slate-300">
+                  {mobileServicesOpen ? "−" : "+"}
+                </span>
+              </button>
+
+              {mobileServicesOpen && (
+                <div className="space-y-3 rounded-[1.5rem] border border-white/10 bg-white/5 p-3">
+                  {serviceLinks.map((service) => (
+                    <a
+                      key={service.title}
+                      href={service.href}
+                      onClick={closeMenus}
+                      className="block rounded-[1.2rem] border border-white/8 bg-slate-950/60 px-4 py-4 transition hover:bg-slate-900"
+                    >
+                      <div className="flex flex-col gap-3">
+                        <div>
+                          <p className="text-base font-bold text-white">
+                            {service.title}
+                          </p>
+                          <p className="mt-1 text-sm leading-6 text-slate-300">
+                            {service.text}
+                          </p>
+                        </div>
+
+                        <span className="inline-flex w-fit rounded-full border border-lime-300/30 bg-lime-300/12 px-3 py-1 text-xs font-semibold text-lime-200">
+                          {service.price}
+                        </span>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              <a
+                href="/#how-it-works"
+                onClick={closeMenus}
+                className="block rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                How It Works
+              </a>
+
+              <a
+                href="/#faq"
+                onClick={closeMenus}
+                className="block rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                FAQ
+              </a>
+
+              <a
+                href="/#contact"
+                onClick={closeMenus}
+                className="block rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                Contact
+              </a>
+
+              <a
+                href="/#contact"
+                onClick={closeMenus}
+                className="inline-flex w-full items-center justify-center rounded-full bg-lime-300 px-5 py-3.5 text-sm font-semibold !text-slate-950 transition hover:bg-lime-200"
+                style={{ color: "#020617" }}
+              >
+                Get a Quote
+              </a>
+            </div>
+          </Container>
+        </div>
+      )}
     </header>
   );
 }
